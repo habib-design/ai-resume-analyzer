@@ -84,4 +84,4 @@ This project is provided as-is for learning and development.
 
 ## Author
 
-Made by Habibul Haque
+Built with ❤️ by Habibul Haque
