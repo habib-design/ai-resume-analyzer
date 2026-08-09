@@ -328,13 +328,15 @@ export const usePuterStore = create<PuterStore>((set, get) => {
     };
 
     const feedback = async (path: string, message: string) => {
-        const puter = getPuter();
-        if (!puter) {
-            setError("Puter.js not available");
-            return;
-        }
+    const puter = getPuter();
 
-        return puter.ai.chat(
+    if (!puter) {
+        setError("Puter.js not available");
+        return;
+    }
+
+    try {
+        return (await puter.ai.chat(
             [
                 {
                     role: "user",
@@ -350,9 +352,20 @@ export const usePuterStore = create<PuterStore>((set, get) => {
                     ],
                 },
             ],
-            { model: "claude-3-7-sonnet" }
-        ) as Promise<AIResponse | undefined>;
-    };
+            {
+                model: "claude-sonnet-4-6",
+            }
+        )) as AIResponse;
+    } catch (error) {
+        console.error("Puter AI feedback error:", error);
+
+        throw new Error(
+            error instanceof Error
+                ? error.message
+                : "AI resume analysis failed."
+        );
+    }
+};
 
     const img2txt = async (image: string | File | Blob, testMode?: boolean) => {
         const puter = getPuter();
