@@ -30,32 +30,41 @@ const Upload = () => {
         setError("");
     };
 
-    const parseAIResponse = (text: string): Feedback => {
-        const cleaned = text
-            .replace(/^```json\s*/i, "")
-            .replace(/^```\s*/i, "")
-            .replace(/\s*```$/i, "")
-            .trim();
+    const parseAIResponse = (
+    text: string
+): Feedback => {
+    let cleaned = text
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
 
-        const parsed = JSON.parse(cleaned);
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
 
-        if (
-            typeof parsed !== "object" ||
-            parsed === null ||
-            typeof parsed.overallScore !== "number" ||
-            !parsed.ATS ||
-            !parsed.toneAndStyle ||
-            !parsed.content ||
-            !parsed.structure ||
-            !parsed.skills
-        ) {
-            throw new Error(
-                "AI returned an invalid resume analysis."
-            );
-        }
+    if (start !== -1 && end > start) {
+        cleaned = cleaned.slice(start, end + 1);
+    }
 
-        return parsed as Feedback;
-    };
+    const parsed = JSON.parse(cleaned);
+
+    if (
+        typeof parsed !== "object" ||
+        parsed === null ||
+        typeof parsed.overallScore !== "number" ||
+        !parsed.ATS ||
+        !parsed.toneAndStyle ||
+        !parsed.content ||
+        !parsed.structure ||
+        !parsed.skills
+    ) {
+        throw new Error(
+            "AI returned an invalid resume analysis."
+        );
+    }
+
+    return parsed as Feedback;
+};
 
     const handleAnalyze = async ({
     companyName,
