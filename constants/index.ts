@@ -29,213 +29,102 @@ export const resumes: Resume[] = [
             },
         },
     },
-    {
-        id: "2",
-        companyName: "Microsoft",
-        jobTitle: "Cloud Engineer",
-        imagePath: "/images/resume_02.png",
-        resumePath: "/resumes/resume-2.pdf",
-        feedback: {
-            overallScore: 55,
-            ATS: {
-                score: 90,
-                tips: [],
-            },
-            toneAndStyle: {
-                score: 90,
-                tips: [],
-            },
-            content: {
-                score: 90,
-                tips: [],
-            },
-            structure: {
-                score: 90,
-                tips: [],
-            },
-            skills: {
-                score: 90,
-                tips: [],
-            },
-        },
-    },
-    {
-        id: "3",
-        companyName: "Apple",
-        jobTitle: "iOS Developer",
-        imagePath: "/images/resume_03.png",
-        resumePath: "/resumes/resume-3.pdf",
-        feedback: {
-            overallScore: 75,
-            ATS: {
-                score: 90,
-                tips: [],
-            },
-            toneAndStyle: {
-                score: 90,
-                tips: [],
-            },
-            content: {
-                score: 90,
-                tips: [],
-            },
-            structure: {
-                score: 90,
-                tips: [],
-            },
-            skills: {
-                score: 90,
-                tips: [],
-            },
-        },
-    },
-    {
-        id: "4",
-        companyName: "Google",
-        jobTitle: "Frontend Developer",
-        imagePath: "/images/resume_01.png",
-        resumePath: "/resumes/resume-1.pdf",
-        feedback: {
-            overallScore: 85,
-            ATS: {
-                score: 90,
-                tips: [],
-            },
-            toneAndStyle: {
-                score: 90,
-                tips: [],
-            },
-            content: {
-                score: 90,
-                tips: [],
-            },
-            structure: {
-                score: 90,
-                tips: [],
-            },
-            skills: {
-                score: 90,
-                tips: [],
-            },
-        },
-    },
-    {
-        id: "5",
-        companyName: "Microsoft",
-        jobTitle: "Cloud Engineer",
-        imagePath: "/images/resume_02.png",
-        resumePath: "/resumes/resume-2.pdf",
-        feedback: {
-            overallScore: 55,
-            ATS: {
-                score: 90,
-                tips: [],
-            },
-            toneAndStyle: {
-                score: 90,
-                tips: [],
-            },
-            content: {
-                score: 90,
-                tips: [],
-            },
-            structure: {
-                score: 90,
-                tips: [],
-            },
-            skills: {
-                score: 90,
-                tips: [],
-            },
-        },
-    },
-    {
-        id: "6",
-        companyName: "Apple",
-        jobTitle: "iOS Developer",
-        imagePath: "/images/resume_03.png",
-        resumePath: "/resumes/resume-3.pdf",
-        feedback: {
-            overallScore: 75,
-            ATS: {
-                score: 90,
-                tips: [],
-            },
-            toneAndStyle: {
-                score: 90,
-                tips: [],
-            },
-            content: {
-                score: 90,
-                tips: [],
-            },
-            structure: {
-                score: 90,
-                tips: [],
-            },
-            skills: {
-                score: 90,
-                tips: [],
-            },
-        },
-    },
 ];
 
 export const AIResponseFormat = `
-      interface Feedback {
-      overallScore: number; //max 100
-      ATS: {
-        score: number; //rate based on ATS suitability
-        tips: {
-          type: "good" | "improve";
-          tip: string; //give 3-4 tips
-        }[];
-      };
-      toneAndStyle: {
-        score: number; //max 100
-        tips: {
-          type: "good" | "improve";
-          tip: string; //make it a short "title" for the actual explanation
-          explanation: string; //explain in detail here
-        }[]; //give 3-4 tips
-      };
-      content: {
-        score: number; //max 100
-        tips: {
-          type: "good" | "improve";
-          tip: string; //make it a short "title" for the actual explanation
-          explanation: string; //explain in detail here
-        }[]; //give 3-4 tips
-      };
-      structure: {
-        score: number; //max 100
-        tips: {
-          type: "good" | "improve";
-          tip: string; //make it a short "title" for the actual explanation
-          explanation: string; //explain in detail here
-        }[]; //give 3-4 tips
-      };
-      skills: {
-        score: number; //max 100
-        tips: {
-          type: "good" | "improve";
-          tip: string; //make it a short "title" for the actual explanation
-          explanation: string; //explain in detail here
-        }[]; //give 3-4 tips
-      };
-    }`;
+{
+  "overallScore": number,
+  "ATS": {
+    "score": number,
+    "tips": [
+      {
+        "type": "good" | "improve",
+        "tip": "short actionable feedback"
+      }
+    ]
+  },
+  "toneAndStyle": {
+    "score": number,
+    "tips": [
+      {
+        "type": "good" | "improve",
+        "tip": "short title",
+        "explanation": "detailed explanation"
+      }
+    ]
+  },
+  "content": {
+    "score": number,
+    "tips": [
+      {
+        "type": "good" | "improve",
+        "tip": "short title",
+        "explanation": "detailed explanation"
+      }
+    ]
+  },
+  "structure": {
+    "score": number,
+    "tips": [
+      {
+        "type": "good" | "improve",
+        "tip": "short title",
+        "explanation": "detailed explanation"
+      }
+    ]
+  },
+  "skills": {
+    "score": number,
+    "tips": [
+      {
+        "type": "good" | "improve",
+        "tip": "short title",
+        "explanation": "detailed explanation"
+      }
+    ]
+  }
+}
+`;
 
-export const prepareInstructions = ({jobTitle, jobDescription}: { jobTitle: string; jobDescription: string; }) =>
-    `You are an expert in ATS (Applicant Tracking System) and resume analysis.
-      Please analyze and rate this resume and suggest how to improve it.
-      The rating can be low if the resume is bad.
-      Be thorough and detailed. Don't be afraid to point out any mistakes or areas for improvement.
-      If there is a lot to improve, don't hesitate to give low scores. This is to help the user to improve their resume.
-      If available, use the job description for the job user is applying to to give more detailed feedback.
-      If provided, take the job description into consideration.
-      The job title is: ${jobTitle}
-      The job description is: ${jobDescription}
-      Provide the feedback using the following format:
-      ${AIResponseFormat}
-      Return the analysis as an JSON object, without any other text and without the backticks.
-      Do not include any other text or comments.`;
+export const prepareInstructions = ({
+    jobTitle,
+    jobDescription,
+}: {
+    jobTitle: string;
+    jobDescription: string;
+}) => `
+You are an expert ATS resume reviewer and career coach.
+
+Analyze the uploaded resume carefully.
+
+Evaluate it based on:
+1. ATS compatibility
+2. Tone and professional writing
+3. Resume content and achievements
+4. Structure and readability
+5. Skills and relevance to the target position
+
+Target job title:
+${jobTitle || "Not provided"}
+
+Target job description:
+${jobDescription || "Not provided"}
+
+Important rules:
+
+- Be honest and specific.
+- Give lower scores when there are meaningful problems.
+- Give practical improvement suggestions.
+- Consider the target job description when provided.
+- Do not invent experience, education, skills, or achievements.
+- Do not make assumptions about information that is not visible in the resume.
+- Keep each tip useful and actionable.
+- Return ONLY valid JSON.
+- Do NOT use markdown.
+- Do NOT wrap the JSON in \`\`\`.
+- Do NOT include any introduction or explanation outside the JSON.
+
+Return exactly this structure:
+
+${AIResponseFormat}
+`;
