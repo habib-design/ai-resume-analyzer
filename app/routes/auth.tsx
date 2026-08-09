@@ -75,7 +75,7 @@ const Auth = () => {
                         className="auth-button"
                         onClick={auth.signIn}
                     >
-                        <p>Sign In with Puter</p>
+                        <p>Sign In</p>
                     </button>
                 )}
             </section>
