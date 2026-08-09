@@ -12,6 +12,7 @@
 
   <h1 align="center">CVBrain</h1>
   <p align="center">AI-powered resume analysis with ATS scoring, smart feedback, and resume review in a polished React app.</p>
+  🚀 **[Live Demo](https://ai-resume-analyzer-cvbrain.vercel.app/)**
 </div>
 
 ## Table of Contents
