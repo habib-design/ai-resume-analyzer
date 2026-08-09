@@ -58,152 +58,165 @@ const Upload = () => {
     };
 
     const handleAnalyze = async ({
-        companyName,
-        jobTitle,
-        jobDescription,
-        file,
-    }: {
-        companyName: string;
-        jobTitle: string;
-        jobDescription: string;
-        file: File;
-    }) => {
-        setIsProcessing(true);
-        setError("");
+    companyName,
+    jobTitle,
+    jobDescription,
+    file,
+}: {
+    companyName: string;
+    jobTitle: string;
+    jobDescription: string;
+    file: File;
+}) => {
+    setIsProcessing(true);
+    setError("");
 
-        try {
-            setStatusText("Uploading your resume...");
+    let uploadedFilePath: string | null = null;
+    let uploadedImagePath: string | null = null;
 
-            const uploadedFile = await fs.upload([file]);
+    try {
+        setStatusText("Uploading your resume...");
 
-            if (!uploadedFile?.path) {
-                throw new Error(
-                    "Failed to upload the resume."
-                );
-            }
+        const uploadedFile = await fs.upload([file]);
 
-            setStatusText("Preparing resume preview...");
-
-            const imageFile = await convertPdfToImage(file);
-
-            if (!imageFile?.file) {
-                throw new Error(
-                    "Failed to convert the PDF to an image."
-                );
-            }
-
-            setStatusText("Uploading preview...");
-
-            const uploadedImage = await fs.upload([
-                imageFile.file,
-            ]);
-
-            if (!uploadedImage?.path) {
-                throw new Error(
-                    "Failed to upload the resume preview."
-                );
-            }
-
-            const uuid = generateUUID();
-
-            const data: Resume = {
-                id: uuid,
-                resumePath: uploadedFile.path,
-                imagePath: uploadedImage.path,
-                companyName:
-                    companyName.trim() || undefined,
-                jobTitle:
-                    jobTitle.trim() || undefined,
-                feedback: {
-                    overallScore: 0,
-                    ATS: {
-                        score: 0,
-                        tips: [],
-                    },
-                    toneAndStyle: {
-                        score: 0,
-                        tips: [],
-                    },
-                    content: {
-                        score: 0,
-                        tips: [],
-                    },
-                    structure: {
-                        score: 0,
-                        tips: [],
-                    },
-                    skills: {
-                        score: 0,
-                        tips: [],
-                    },
-                },
-            };
-
-            await kv.set(
-                `resume:${uuid}`,
-                JSON.stringify(data)
-            );
-
-            setStatusText("Analyzing your resume with AI...");
-
-            const feedback = await ai.feedback(
-                uploadedFile.path,
-                prepareInstructions({
-                    jobTitle,
-                    jobDescription,
-                })
-            );
-
-            if (!feedback) {
-                throw new Error(
-                    "The AI analysis could not be completed."
-                );
-            }
-
-            const content =
-                typeof feedback.message?.content ===
-                "string"
-                    ? feedback.message.content
-                    : feedback.message?.content?.[0]?.text;
-
-            if (!content) {
-                throw new Error(
-                    "The AI returned an empty response."
-                );
-            }
-
-            const parsedFeedback =
-                parseAIResponse(content);
-
-            data.feedback = parsedFeedback;
-
-            await kv.set(
-                `resume:${uuid}`,
-                JSON.stringify(data)
-            );
-
-            setStatusText(
-                "Analysis complete! Opening your review..."
-            );
-
-            navigate(`/resume/${uuid}`);
-        } catch (err) {
-            console.error(
-                "Resume analysis failed:",
-                err
-            );
-
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Something went wrong while analyzing your resume."
-            );
-
-            setStatusText("");
-        } finally {
-            setIsProcessing(false);
+        if (!uploadedFile?.path) {
+            throw new Error("Failed to upload the resume.");
         }
-    };
+
+        uploadedFilePath = uploadedFile.path;
+
+        setStatusText("Preparing resume preview...");
+
+        const imageFile = await convertPdfToImage(file);
+
+        if (!imageFile?.file) {
+            throw new Error(
+                imageFile?.error ||
+                    "Failed to convert the PDF to an image."
+            );
+        }
+
+        setStatusText("Uploading preview...");
+
+        const uploadedImage = await fs.upload([
+            imageFile.file,
+        ]);
+
+        if (!uploadedImage?.path) {
+            throw new Error(
+                "Failed to upload the resume preview."
+            );
+        }
+
+        uploadedImagePath = uploadedImage.path;
+
+        const uuid = generateUUID();
+
+        setStatusText(
+            "Analyzing your resume with AI..."
+        );
+
+        const feedback = await ai.feedback(
+            uploadedFile.path,
+            prepareInstructions({
+                jobTitle,
+                jobDescription,
+            })
+        );
+
+        if (!feedback) {
+            throw new Error(
+                "The AI analysis could not be completed."
+            );
+        }
+
+        const rawContent =
+            feedback.message?.content;
+
+        const content =
+            typeof rawContent === "string"
+                ? rawContent
+                : Array.isArray(rawContent)
+                ? rawContent
+                      .map((item: any) =>
+                          typeof item === "string"
+                              ? item
+                              : item?.text || ""
+                      )
+                      .join("")
+                : "";
+
+        if (!content.trim()) {
+            throw new Error(
+                "The AI returned an empty response."
+            );
+        }
+
+        const parsedFeedback =
+            parseAIResponse(content);
+
+        // IMPORTANT:
+        // Only save the resume after AI succeeds.
+        const data: Resume = {
+            id: uuid,
+            resumePath: uploadedFile.path,
+            imagePath: uploadedImage.path,
+            companyName:
+                companyName.trim() || undefined,
+            jobTitle:
+                jobTitle.trim() || undefined,
+            feedback: parsedFeedback,
+        };
+
+        const saved = await kv.set(
+            `resume:${uuid}`,
+            JSON.stringify(data)
+        );
+
+        if (!saved) {
+            throw new Error(
+                "Analysis completed, but the resume could not be saved."
+            );
+        }
+
+        setStatusText(
+            "Analysis complete! Opening your review..."
+        );
+
+        navigate(`/resume/${uuid}`);
+    } catch (err) {
+        console.error(
+            "Resume analysis failed:",
+            err
+        );
+
+        // Clean up uploaded files if analysis fails.
+        try {
+            if (uploadedFilePath) {
+                await fs.delete(uploadedFilePath);
+            }
+
+            if (uploadedImagePath) {
+                await fs.delete(uploadedImagePath);
+            }
+        } catch (cleanupError) {
+            console.error(
+                "Failed to clean up uploaded files:",
+                cleanupError
+            );
+        }
+
+        setError(
+            err instanceof Error
+                ? err.message
+                : "Something went wrong while analyzing your resume."
+        );
+
+        setStatusText("");
+    } finally {
+        setIsProcessing(false);
+    }
+};
 
     const handleSubmit = (
         e: FormEvent<HTMLFormElement>
