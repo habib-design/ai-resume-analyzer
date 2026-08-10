@@ -56,8 +56,6 @@ CVBrain is a modern resume analyzer built with React, TypeScript, Tailwind CSS, 
 Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/adrianhajdin/ai-resume-analyzer.git
-cd ai-resume-analyzer
 npm install
 ```
 
